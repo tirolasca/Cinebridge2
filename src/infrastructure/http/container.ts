@@ -8,8 +8,10 @@ import { ObservadorMensagemInterna } from '../../domain/events/observadores/Obse
 import { ObservadorAuditoria } from '../../domain/events/observadores/ObservadorAuditoria';
 import { MotorDeRecomendacao } from '../../application/services/MotorDeRecomendacao';
 import { ServicoDeConvites } from '../../application/services/ServicoDeConvites';
+import { SistemaRecomendacao } from '../../application/services/SistemaRecomendacao';
 import { RepositorioProfissionais } from '../../application/services/RepositorioProfissionais';
 import { RepositorioProfissionaisTypeOrm } from '../persistence/RepositorioProfissionaisTypeOrm';
+import { SeletorDeFabricaProjeto } from '../../domain/factories/SeletorDeFabricaProjeto';
 
 export interface Container {
   readonly sujeitoDeEventos: SujeitoDeEventos;
@@ -18,6 +20,8 @@ export interface Container {
   readonly motorDeRecomendacao: MotorDeRecomendacao;
   readonly motorDeReavaliacao: MotorDeRecomendacao;
   readonly servicoDeConvites: ServicoDeConvites;
+  readonly seletorDeFabrica: SeletorDeFabricaProjeto;
+  readonly sistemaRecomendacao: SistemaRecomendacao;
 }
 
 /**
@@ -58,6 +62,8 @@ export function montarContainer(dataSource: DataSource): Container {
   );
 
   const servicoDeConvites = new ServicoDeConvites(sujeitoDeEventos);
+  const seletorDeFabrica = new SeletorDeFabricaProjeto();
+  const sistemaRecomendacao = new SistemaRecomendacao(seletorDeFabrica, sujeitoDeEventos, repositorioProfissionais);
 
   return {
     sujeitoDeEventos,
@@ -65,6 +71,8 @@ export function montarContainer(dataSource: DataSource): Container {
     estrategiaFactory,
     motorDeRecomendacao,
     motorDeReavaliacao,
-    servicoDeConvites
+    servicoDeConvites,
+    seletorDeFabrica,
+    sistemaRecomendacao
   };
 }

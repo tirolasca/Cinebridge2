@@ -1,5 +1,6 @@
 import { Profissional } from '../../src/domain/entities/Profissional';
-import { Projeto } from '../../src/domain/entities/Projeto';
+import { Projeto, DadosProjeto } from '../../src/domain/entities/Projeto';
+import { ProjetoDocumentario } from '../../src/domain/entities/ProjetoDocumentario';
 import { Competencia } from '../../src/domain/entities/Competencia';
 import { Avaliacao } from '../../src/domain/entities/Avaliacao';
 import { PapelTecnico, TipoCaptacao } from '../../src/domain/entities/types';
@@ -34,8 +35,15 @@ export function criarAvaliacao(nota: number, projetoId = proximoId('proj-anterio
   return new Avaliacao(nota, projetoId);
 }
 
-export function criarProjeto(parcial?: Partial<Projeto>): Projeto {
-  return new Projeto({
+/**
+ * Builder padrão de testes: usa ProjetoDocumentario como implementação
+ * concreta de referência, já que a maior parte dos testes de domínio
+ * (Strategy, Template Method, Observer, Visitor) é agnóstica ao tipo
+ * concreto de projeto. Testes que exercitam especificamente o Prototype
+ * ou a Abstract Factory instanciam as subclasses diretamente.
+ */
+export function criarProjeto(parcial?: DadosProjeto<Projeto>): Projeto {
+  return new ProjetoDocumentario({
     id: proximoId('projeto'),
     titulo: 'Curta-metragem de teste',
     genero: 'drama',

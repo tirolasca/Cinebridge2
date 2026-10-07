@@ -3,14 +3,105 @@ import { AppDataSource } from './data-source';
 import { Profissional } from '../../domain/entities/Profissional';
 import { Competencia } from '../../domain/entities/Competencia';
 import { Avaliacao } from '../../domain/entities/Avaliacao';
-import { PapelTecnico } from '../../domain/entities/types';
+import { Projeto } from '../../domain/entities/Projeto';
+import { ProjetoDocumentario } from '../../domain/entities/ProjetoDocumentario';
+import { ProjetoAnimacao } from '../../domain/entities/ProjetoAnimacao';
+import { ProjetoPublicitario } from '../../domain/entities/ProjetoPublicitario';
+import { PapelTecnico, TipoCaptacao } from '../../domain/entities/types';
+
+/**
+ * Cadastra um projeto-modelo para cada tipo de projeto suportado
+ * (documentário, animação e publicitário). Os modelos servem de protótipo
+ * inicial: novos projetos podem ser criados a partir deles por clonagem
+ * (`clonar()`), ajustando apenas os atributos que diferem.
+ *
+ * Idempotente: só insere se a tabela de projetos estiver vazia.
+ */
+async function semearProjetosModelo(): Promise<void> {
+  const repositorioProjetos = AppDataSource.getRepository(Projeto);
+
+  const existentes = await repositorioProjetos.count();
+  if (existentes > 0) {
+    // eslint-disable-next-line no-console
+    console.log(`[seed] Banco já contém ${existentes} projeto(s). Nada a fazer.`);
+    return;
+  }
+
+  const localizacaoSP = { latitude: -23.5505, longitude: -46.6333, cidade: 'São Paulo' };
+
+  const modelos: Projeto[] = [
+    new ProjetoDocumentario({
+      titulo: 'Modelo · Documentário',
+      genero: 'documentario',
+      duracaoEstimadaMinutos: 60,
+      orcamentoTotal: 40000,
+      dataEntrega: new Date('2027-12-31'),
+      tipoCaptacao: TipoCaptacao.DOCUMENTARIO,
+      localizacao: localizacaoSP,
+      papeisRequeridos: [
+        { papel: PapelTecnico.DIRETOR, pesoImportancia: 0.35 },
+        { papel: PapelTecnico.ROTEIRISTA, pesoImportancia: 0.25 },
+        { papel: PapelTecnico.EDITOR, pesoImportancia: 0.25 },
+        { papel: PapelTecnico.SONOPLASTA, pesoImportancia: 0.15 }
+      ],
+      produtorId: 'modelo',
+      estrategiaRecomendacao: 'filtragem_colaborativa',
+      tema: 'Tema a definir',
+      entrevistados: ['Entrevistado a definir']
+    }),
+    new ProjetoAnimacao({
+      titulo: 'Modelo · Animação',
+      genero: 'animacao',
+      duracaoEstimadaMinutos: 20,
+      orcamentoTotal: 80000,
+      dataEntrega: new Date('2027-12-31'),
+      tipoCaptacao: TipoCaptacao.ANIMACAO,
+      localizacao: localizacaoSP,
+      papeisRequeridos: [
+        { papel: PapelTecnico.DIRETOR, pesoImportancia: 0.25 },
+        { papel: PapelTecnico.ROTEIRISTA, pesoImportancia: 0.2 },
+        { papel: PapelTecnico.ESPECIALISTA_VFX, pesoImportancia: 0.4 },
+        { papel: PapelTecnico.SONOPLASTA, pesoImportancia: 0.15 }
+      ],
+      produtorId: 'modelo',
+      estrategiaRecomendacao: 'similaridade_cosseno',
+      tecnicaAnimacao: '3D',
+      softwarePrincipal: 'Blender'
+    }),
+    new ProjetoPublicitario({
+      titulo: 'Modelo · Publicitário',
+      genero: 'publicidade',
+      duracaoEstimadaMinutos: 1,
+      orcamentoTotal: 25000,
+      dataEntrega: new Date('2027-11-15'),
+      tipoCaptacao: TipoCaptacao.FICCAO,
+      localizacao: localizacaoSP,
+      papeisRequeridos: [
+        { papel: PapelTecnico.DIRETOR, pesoImportancia: 0.4 },
+        { papel: PapelTecnico.DIRETOR_FOTOGRAFIA, pesoImportancia: 0.35 },
+        { papel: PapelTecnico.EDITOR, pesoImportancia: 0.25 }
+      ],
+      produtorId: 'modelo',
+      estrategiaRecomendacao: 'orcamento_reduzido',
+      marcaAnunciante: 'Marca a definir',
+      dataVeiculacao: new Date('2027-12-01')
+    })
+  ];
+
+  await AppDataSource.manager.save(modelos);
+
+  // eslint-disable-next-line no-console
+  console.log(`[seed] ${modelos.length} projetos-modelo inseridos com sucesso.`);
+}
 
 /**
  * Popula o banco com profissionais de exemplo cobrindo todos os papéis
- * técnicos do enunciado, permitindo testar o endpoint de recomendação
- * imediatamente após subir o ambiente, sem cadastro manual prévio.
+ * técnicos do enunciado e com um projeto-modelo para cada tipo de projeto,
+ * permitindo testar o endpoint de recomendação imediatamente após subir o
+ * ambiente, sem cadastro manual prévio.
  *
- * Idempotente: só insere se a tabela de profissionais estiver vazia.
+ * Idempotente: profissionais e projetos-modelo só são inseridos se as
+ * respectivas tabelas estiverem vazias.
  */
 async function seed(): Promise<void> {
   await AppDataSource.initialize();
@@ -20,6 +111,7 @@ async function seed(): Promise<void> {
   if (existentes > 0) {
     // eslint-disable-next-line no-console
     console.log(`[seed] Banco já contém ${existentes} profissional(is). Nada a fazer.`);
+    await semearProjetosModelo();
     await AppDataSource.destroy();
     return;
   }
@@ -133,6 +225,8 @@ async function seed(): Promise<void> {
 
   // eslint-disable-next-line no-console
   console.log(`[seed] ${profissionais.length} profissionais inseridos com sucesso.`);
+
+  await semearProjetosModelo();
   await AppDataSource.destroy();
 }
 

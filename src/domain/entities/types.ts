@@ -4,6 +4,12 @@ export enum TipoCaptacao {
   ANIMACAO = 'ANIMACAO'
 }
 
+export enum TipoProjeto {
+  DOCUMENTARIO = 'DOCUMENTARIO',
+  ANIMACAO = 'ANIMACAO',
+  PUBLICITARIO = 'PUBLICITARIO'
+}
+
 export enum PapelTecnico {
   DIRETOR = 'DIRETOR',
   DIRETOR_FOTOGRAFIA = 'DIRETOR_FOTOGRAFIA',

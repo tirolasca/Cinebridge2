@@ -4,6 +4,9 @@ import { Profissional } from '../../domain/entities/Profissional';
 import { Competencia } from '../../domain/entities/Competencia';
 import { Avaliacao } from '../../domain/entities/Avaliacao';
 import { Projeto } from '../../domain/entities/Projeto';
+import { ProjetoDocumentario } from '../../domain/entities/ProjetoDocumentario';
+import { ProjetoAnimacao } from '../../domain/entities/ProjetoAnimacao';
+import { ProjetoPublicitario } from '../../domain/entities/ProjetoPublicitario';
 import { Recomendacao } from '../../domain/entities/Recomendacao';
 import { Convite } from '../../domain/entities/Convite';
 
@@ -20,6 +23,16 @@ export const AppDataSource = new DataSource({
   database: process.env.DB_NAME ?? 'cinebridge_recomendacao',
   synchronize: process.env.DB_SYNCHRONIZE !== 'false',
   logging: process.env.DB_LOGGING === 'true',
-  entities: [Profissional, Competencia, Avaliacao, Projeto, Recomendacao, Convite],
+  entities: [
+    Profissional,
+    Competencia,
+    Avaliacao,
+    Projeto,
+    ProjetoDocumentario,
+    ProjetoAnimacao,
+    ProjetoPublicitario,
+    Recomendacao,
+    Convite
+  ],
   migrations: ['dist/infrastructure/persistence/migrations/*.js']
 });

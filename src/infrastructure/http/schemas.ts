@@ -14,7 +14,8 @@ export const schemaProjetoRequisicao = {
     'tipoCaptacao',
     'localizacao',
     'papeisRequeridos',
-    'produtorId'
+    'produtorId',
+    'tipoProjeto'
   ],
   properties: {
     titulo: { type: 'string', minLength: 1 },
@@ -48,6 +49,13 @@ export const schemaProjetoRequisicao = {
       }
     },
     produtorId: { type: 'string', minLength: 1 },
-    estrategiaRecomendacao: { type: 'string' }
+    tipoProjeto: { type: 'string', enum: ['DOCUMENTARIO', 'ANIMACAO', 'PUBLICITARIO'] },
+    // Campos específicos por tipo de projeto (cada tipo lê apenas os seus)
+    tema: { type: 'string' },
+    entrevistados: { type: 'array', items: { type: 'string' } },
+    tecnicaAnimacao: { type: 'string' },
+    softwarePrincipal: { type: 'string' },
+    marcaAnunciante: { type: 'string' },
+    dataVeiculacao: { type: 'string', format: 'date-time' }
   }
 } as const;
